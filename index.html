@@ -14,9 +14,12 @@
     --preto: #0a0a0a;
     --cinza-900: #1a1a1a;
     --cinza-700: #4a4a4a;
+    --cinza-600: #5a5a5a;
     --cinza-500: #767676;
+    --cinza-400: #a0a0a0;
     --cinza-300: #d6d6d6;
     --cinza-200: #e8e8e8;
+    --cinza-150: #ededed;
     --cinza-100: #f4f4f4;
     --cinza-50: #fafafa;
     --branco: #ffffff;
@@ -25,6 +28,7 @@
     --amarelo-sutil: #f4d03f;
     --radius: 8px;
     --radius-lg: 12px;
+    --radius-xl: 16px;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
     --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
     --transicao: 0.18s ease;
@@ -188,6 +192,7 @@
 
   input[type="number"], input[type="date"], input[type="text"], textarea {
     width: 100%;
+    min-width: 0;
     padding: 10px 12px;
     border: 1px solid var(--cinza-300);
     border-radius: var(--radius);
@@ -196,6 +201,13 @@
     background: var(--branco);
     color: var(--preto);
     transition: border-color var(--transicao), box-shadow var(--transicao);
+  }
+
+  /* iOS Safari adiciona estilos próprios em input[type=date] que podem estourar largura */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 42px;
   }
 
   input:focus, textarea:focus {
@@ -303,95 +315,254 @@
     font-size: 14px;
   }
 
-  /* ===== DIAS DA SEMANA (ACCORDION) ===== */
+  /* ===== DIAS DA SEMANA ===== */
   .day-card {
-    border: 1px solid var(--cinza-200);
-    border-radius: var(--radius);
-    margin-bottom: 10px;
+    border: none;
+    border-radius: var(--radius-xl);
+    margin-bottom: 12px;
     overflow: hidden;
-    background: var(--branco);
+    background: var(--cinza-100);
+    transition: background var(--transicao);
   }
+
+  .day-card:hover { background: var(--cinza-150); }
+  .day-card.open { background: var(--branco); box-shadow: var(--shadow-md); }
 
   .day-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 16px;
+    padding: 16px 20px;
     cursor: pointer;
-    background: var(--cinza-50);
-    transition: background var(--transicao);
     user-select: none;
-    gap: 12px;
+    gap: 14px;
   }
 
-  .day-header:hover { background: var(--cinza-100); }
-  .day-card.open .day-header { background: var(--cinza-100); border-bottom: 1px solid var(--cinza-200); }
+  .day-card.open .day-header {
+    border-bottom: 1px solid var(--cinza-150);
+    padding-bottom: 14px;
+  }
+
+  .day-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
 
   .day-name {
     font-weight: 600;
     color: var(--preto);
-    font-size: 15px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
   }
 
   .day-date {
     font-size: 12px;
     color: var(--cinza-500);
-    margin-left: 8px;
     font-weight: 400;
   }
 
-  .day-status {
+  .day-progress {
     display: flex;
-    gap: 6px;
     align-items: center;
+    gap: 10px;
     flex-shrink: 0;
   }
 
-  .status-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--cinza-300);
+  .progress-ring {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
   }
-  .status-dot.filled { background: var(--azul); }
+
+  .progress-ring circle {
+    fill: none;
+    stroke-width: 3;
+    transform-origin: 50% 50%;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset 0.4s ease;
+  }
+
+  .progress-ring .ring-bg { stroke: var(--cinza-300); }
+  .progress-ring .ring-fg { stroke: var(--azul); stroke-linecap: round; }
+
+  .progress-count {
+    font-size: 12px;
+    color: var(--cinza-500);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
 
   .chevron {
-    color: var(--cinza-500);
-    font-size: 14px;
-    margin-left: 8px;
+    color: var(--cinza-400);
+    font-size: 12px;
+    margin-left: 4px;
     transition: transform var(--transicao);
+    flex-shrink: 0;
   }
   .day-card.open .chevron { transform: rotate(180deg); }
 
   .day-body {
     display: none;
-    padding: 18px 16px;
+    padding: 18px 20px 22px;
   }
   .day-card.open .day-body { display: block; }
 
-  /* ===== GRUPO SIM/NÃO ===== */
-  .yesno-group {
-    display: flex;
-    gap: 6px;
-    margin-top: 6px;
+  /* Subtítulo dentro do day-body */
+  .day-subgroup-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cinza-500);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 18px 0 10px;
+  }
+  .day-subgroup-label:first-child { margin-top: 0; }
+
+  /* ===== METRIC CARD (número grande) ===== */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
   }
 
-  .yesno-btn {
-    flex: 1;
-    padding: 8px 12px;
-    border: 1px solid var(--cinza-300);
-    background: var(--branco);
-    color: var(--cinza-700);
-    border-radius: var(--radius);
-    cursor: pointer;
+  .metric-card {
+    background: var(--cinza-50);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    transition: background var(--transicao);
+  }
+
+  .metric-card:focus-within { background: var(--azul-claro); }
+
+  .metric-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--cinza-600);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .metric-label svg {
+    width: 14px;
+    height: 14px;
+    color: var(--cinza-500);
+    flex-shrink: 0;
+  }
+
+  .metric-input-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .metric-input {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--preto);
+    width: 100%;
+    min-width: 0;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-input:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .metric-input::placeholder {
+    color: var(--cinza-400);
+    font-weight: 500;
+  }
+
+  .metric-unit {
+    font-size: 13px;
+    color: var(--cinza-500);
+    font-weight: 500;
+  }
+
+  /* ===== SEGMENTED CONTROL (sim/não) ===== */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cinza-150);
+    gap: 14px;
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-size: 14px;
+    color: var(--preto);
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toggle-label svg {
+    width: 18px;
+    height: 18px;
+    color: var(--cinza-500);
+    flex-shrink: 0;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--cinza-200);
+    border-radius: 9px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .segmented-btn {
+    background: transparent;
+    border: none;
+    padding: 6px 16px;
+    font-size: 13px;
     font-weight: 500;
     font-family: inherit;
+    color: var(--cinza-600);
+    cursor: pointer;
+    border-radius: 7px;
     transition: all var(--transicao);
+    line-height: 1.2;
+    min-width: 48px;
   }
-  .yesno-btn:hover { border-color: var(--cinza-500); }
-  .yesno-btn.active-yes { background: var(--azul); color: var(--branco); border-color: var(--azul); }
-  .yesno-btn.active-no { background: var(--cinza-700); color: var(--branco); border-color: var(--cinza-700); }
+
+  .segmented-btn:hover { color: var(--preto); }
+  .segmented-btn.active-yes { background: var(--branco); color: var(--azul); box-shadow: 0 1px 2px rgba(0,0,0,0.08); font-weight: 600; }
+  .segmented-btn.active-no { background: var(--branco); color: var(--cinza-900); box-shadow: 0 1px 2px rgba(0,0,0,0.08); font-weight: 600; }
+
+  /* ===== TEXTO DENTRO DO DIA ===== */
+  .day-text-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .day-text-group input,
+  .day-text-group textarea {
+    background: var(--cinza-50);
+    border: 1px solid transparent;
+  }
+  .day-text-group input:focus,
+  .day-text-group textarea:focus {
+    background: var(--branco);
+    border-color: var(--azul);
+  }
 
   /* ===== RELATÓRIO ===== */
   .report-output {
@@ -504,19 +675,24 @@
     .header-actions .btn { flex: 1; }
     .btn-ghost { padding: 8px 10px; font-size: 12px; }
     .form-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-    .day-header { padding: 12px 14px; }
-    .day-status { display: none; }
+    .weekly-form-grid { grid-template-columns: 1fr; gap: 14px; }
+    .day-header { padding: 14px 16px; }
+    .day-body { padding: 16px 16px 20px; }
+    .progress-count { display: none; }
     .week-nav { padding: 10px 12px; }
     .nav-btn { width: 32px; height: 32px; font-size: 16px; }
     .week-label-main { font-size: 14px; }
     .footer-cta { padding: 24px 18px; }
     #btnSaveWeekly { width: 100%; padding: 14px 20px; font-size: 15px; }
-    .yesno-btn { padding: 10px 12px; min-height: 40px; }
+    .segmented-btn { padding: 7px 14px; min-width: 44px; }
+    .toggle-label { font-size: 14px; }
+    .metric-input { font-size: 22px; }
     .report-actions .btn { flex: 1; min-width: 140px; }
   }
 
   @media (max-width: 380px) {
     .form-grid { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr; }
   }
 
   /* Esconder file input nativo */
@@ -560,7 +736,7 @@
     <h2>Registro semanal</h2>
     <p class="section-sub">Peso e circunferência da semana. Use sempre nas mesmas condições (manhã, em jejum, mesmo local de medida).</p>
 
-    <div class="form-grid">
+    <div class="form-grid weekly-form-grid">
       <div>
         <label for="dataInput">Data da pesagem</label>
         <input type="date" id="dataInput">
@@ -724,18 +900,29 @@
         days: {}
       };
       DAYS.forEach(d => {
-        state.weeks[key].days[d] = {
-          followedPlan: null,
-          trained: null,
-          hitCalories: null,
-          hydration: null,
-          sleep: null,
-          dayNote: '',
-          observations: ''
-        };
+        state.weeks[key].days[d] = createEmptyDay();
+      });
+    } else {
+      // Migração: garantir que todos os campos existem (compat com versões antigas)
+      DAYS.forEach(d => {
+        const existing = state.weeks[key].days[d] || {};
+        state.weeks[key].days[d] = Object.assign(createEmptyDay(), existing);
       });
     }
     return state.weeks[key];
+  }
+
+  function createEmptyDay() {
+    return {
+      trained: null,
+      hitCalories: null,
+      hitStepsGoal: null,
+      hitHydrationGoal: null,
+      steps: null,
+      sleep: null,
+      dayNote: '',
+      observations: ''
+    };
   }
 
   // ============ RENDER: REGISTRO SEMANAL ============
@@ -771,6 +958,16 @@
   }
 
   // ============ RENDER: DIAS ============
+  // Ícones SVG inline (linha fina, estilo SF Symbols)
+  const ICONS = {
+    dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    footprints: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38c0-.7.46-1.32 1.13-1.55C5.83 11.81 7 11.4 7 10c0-1.1-.9-2-2-2s-2 .9-2 2v.5"/><path d="M20 20v-2.38c0-.7-.46-1.32-1.13-1.55C18.17 15.81 17 15.4 17 14c0-1.1.9-2 2-2s2 .9 2 2v.5"/><path d="M16 17h-3a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h3"/><path d="M8 13H5a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h3"/></svg>',
+    droplet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>'
+  };
+
   function renderDays() {
     const week = getOrCreateWeek(currentWeekKey);
     const container = document.getElementById('daysContainer');
@@ -780,53 +977,55 @@
       const dayData = week.days[dayKey];
       const dayDateISO = addDaysToISO(currentWeekKey, idx);
       const filledCount = countFilled(dayData);
+      const totalFields = 6; // 4 sim/não + 2 numéricos (steps, sleep)
 
       const card = document.createElement('div');
       card.className = 'day-card';
       card.innerHTML = `
         <div class="day-header" data-day="${dayKey}">
-          <div>
+          <div class="day-header-left">
             <span class="day-name">${DAY_LABELS[idx]}</span>
             <span class="day-date">${formatDateBR(dayDateISO)}</span>
           </div>
-          <div style="display:flex;align-items:center;">
-            <div class="day-status">
-              ${renderStatusDots(dayData)}
-            </div>
+          <div class="day-progress">
+            ${renderProgressRing(filledCount, totalFields)}
+            <span class="progress-count">${filledCount}/${totalFields}</span>
             <span class="chevron">▾</span>
           </div>
         </div>
         <div class="day-body">
-          <div class="form-grid">
-            <div>
-              <label>Seguiu o plano alimentar</label>
-              ${renderYesNo(dayKey, 'followedPlan', dayData.followedPlan)}
+
+          <div class="day-subgroup-label">Métricas</div>
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-label">${ICONS.footprints} Passos</div>
+              <div class="metric-input-wrap">
+                <input type="number" class="metric-input" id="steps-${dayKey}" data-day="${dayKey}" data-field="steps" min="0" step="100" placeholder="0" value="${dayData.steps ?? ''}" inputmode="numeric">
+              </div>
             </div>
-            <div>
-              <label>Foi treinar</label>
-              ${renderYesNo(dayKey, 'trained', dayData.trained)}
-            </div>
-            <div>
-              <label>Atingiu as calorias previstas</label>
-              ${renderYesNo(dayKey, 'hitCalories', dayData.hitCalories)}
-            </div>
-            <div>
-              <label for="hydration-${dayKey}">Hidratação (litros)</label>
-              <input type="number" id="hydration-${dayKey}" data-day="${dayKey}" data-field="hydration" step="0.1" min="0" placeholder="Ex: 2.5" value="${dayData.hydration ?? ''}">
-            </div>
-            <div>
-              <label for="sleep-${dayKey}">Sono (horas)</label>
-              <input type="number" id="sleep-${dayKey}" data-day="${dayKey}" data-field="sleep" step="0.5" min="0" max="24" placeholder="Ex: 7.5" value="${dayData.sleep ?? ''}">
-            </div>
-            <div>
-              <label for="dayNote-${dayKey}">Nota do dia (curta)</label>
-              <input type="text" id="dayNote-${dayKey}" data-day="${dayKey}" data-field="dayNote" maxlength="120" placeholder="Como foi o dia em uma frase" value="${escapeAttr(dayData.dayNote)}">
+            <div class="metric-card">
+              <div class="metric-label">${ICONS.moon} Sono</div>
+              <div class="metric-input-wrap">
+                <input type="number" class="metric-input" id="sleep-${dayKey}" data-day="${dayKey}" data-field="sleep" min="0" max="24" step="0.5" placeholder="0" value="${dayData.sleep ?? ''}" inputmode="decimal">
+                <span class="metric-unit">h</span>
+              </div>
             </div>
           </div>
-          <div style="margin-top:12px;">
-            <label for="obs-${dayKey}">Observações</label>
-            <textarea id="obs-${dayKey}" data-day="${dayKey}" data-field="observations" rows="2" placeholder="Algo importante sobre o dia (fome, treino, ansiedade, evento social, etc.)">${escapeAttr(dayData.observations)}</textarea>
+
+          <div class="day-subgroup-label">Conquistas do dia</div>
+          <div>
+            ${renderToggleRow(dayKey, 'trained', 'Treino realizado', ICONS.dumbbell, dayData.trained)}
+            ${renderToggleRow(dayKey, 'hitCalories', 'Meta de calorias atingida', ICONS.flame, dayData.hitCalories)}
+            ${renderToggleRow(dayKey, 'hitStepsGoal', 'Meta de passos atingida', ICONS.footprints, dayData.hitStepsGoal)}
+            ${renderToggleRow(dayKey, 'hitHydrationGoal', 'Meta de hidratação atingida', ICONS.droplet, dayData.hitHydrationGoal)}
           </div>
+
+          <div class="day-subgroup-label">Observações do dia</div>
+          <div class="day-text-group">
+            <input type="text" id="dayNote-${dayKey}" data-day="${dayKey}" data-field="dayNote" maxlength="120" placeholder="Como foi o dia em uma frase" value="${escapeAttr(dayData.dayNote)}">
+            <textarea id="obs-${dayKey}" data-day="${dayKey}" data-field="observations" rows="2" placeholder="Algo importante (fome, ansiedade, evento social, treino diferente, etc.)">${escapeAttr(dayData.observations)}</textarea>
+          </div>
+
         </div>
       `;
       container.appendChild(card);
@@ -835,33 +1034,42 @@
     attachDayEvents();
   }
 
-  function countFilled(d) {
-    let c = 0;
-    if (d.followedPlan !== null) c++;
-    if (d.trained !== null) c++;
-    if (d.hitCalories !== null) c++;
-    if (d.hydration !== null && d.hydration !== '') c++;
-    if (d.sleep !== null && d.sleep !== '') c++;
-    if (d.dayNote && d.dayNote.trim()) c++;
-    if (d.observations && d.observations.trim()) c++;
-    return c;
-  }
-
-  function renderStatusDots(dayData) {
-    const fields = ['followedPlan', 'trained', 'hitCalories', 'hydration', 'sleep'];
-    return fields.map(f => {
-      const filled = dayData[f] !== null && dayData[f] !== '';
-      return `<span class="status-dot ${filled ? 'filled' : ''}"></span>`;
-    }).join('');
-  }
-
-  function renderYesNo(dayKey, field, value) {
+  function renderProgressRing(filled, total) {
+    const radius = 12;
+    const circumference = 2 * Math.PI * radius;
+    const pct = total > 0 ? filled / total : 0;
+    const offset = circumference * (1 - pct);
     return `
-      <div class="yesno-group">
-        <button type="button" class="yesno-btn ${value === true ? 'active-yes' : ''}" data-day="${dayKey}" data-field="${field}" data-value="true">Sim</button>
-        <button type="button" class="yesno-btn ${value === false ? 'active-no' : ''}" data-day="${dayKey}" data-field="${field}" data-value="false">Não</button>
+      <svg class="progress-ring" viewBox="0 0 28 28">
+        <circle class="ring-bg" cx="14" cy="14" r="${radius}"></circle>
+        <circle class="ring-fg" cx="14" cy="14" r="${radius}"
+          stroke-dasharray="${circumference.toFixed(2)}"
+          stroke-dashoffset="${offset.toFixed(2)}"></circle>
+      </svg>
+    `;
+  }
+
+  function renderToggleRow(dayKey, field, label, icon, value) {
+    return `
+      <div class="toggle-row">
+        <div class="toggle-label">${icon}<span>${label}</span></div>
+        <div class="segmented" role="group">
+          <button type="button" class="segmented-btn ${value === false ? 'active-no' : ''}" data-day="${dayKey}" data-field="${field}" data-value="false">Não</button>
+          <button type="button" class="segmented-btn ${value === true ? 'active-yes' : ''}" data-day="${dayKey}" data-field="${field}" data-value="true">Sim</button>
+        </div>
       </div>
     `;
+  }
+
+  function countFilled(d) {
+    let c = 0;
+    if (d.trained !== null) c++;
+    if (d.hitCalories !== null) c++;
+    if (d.hitStepsGoal !== null) c++;
+    if (d.hitHydrationGoal !== null) c++;
+    if (d.steps !== null && d.steps !== '') c++;
+    if (d.sleep !== null && d.sleep !== '') c++;
+    return c;
   }
 
   function escapeAttr(str) {
@@ -879,13 +1087,13 @@
     document.querySelectorAll('.day-header').forEach(header => {
       header.addEventListener('click', (e) => {
         // Não fechar se clicou em botão dentro do header
-        if (e.target.closest('.yesno-btn')) return;
+        if (e.target.closest('.segmented-btn')) return;
         header.parentElement.classList.toggle('open');
       });
     });
 
-    // Botões sim/não
-    document.querySelectorAll('.yesno-btn').forEach(btn => {
+    // Botões sim/não (segmented)
+    document.querySelectorAll('.segmented-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const dayKey = btn.dataset.day;
@@ -896,7 +1104,7 @@
         // Se clicar de novo no mesmo, desmarca
         week.days[dayKey][field] = (current === value) ? null : value;
         saveState();
-        // Re-render daquele dia (atualiza visual dos botões e dots)
+        // Re-render daquele dia (atualiza visual dos botões e progresso)
         renderDays();
         // Reabrir o card que estava aberto
         const reopened = document.querySelector(`.day-header[data-day="${dayKey}"]`);
@@ -905,7 +1113,7 @@
     });
 
     // Inputs (number, text, textarea) - auto-save no blur e change
-    document.querySelectorAll('[data-day][data-field]:not(.yesno-btn)').forEach(input => {
+    document.querySelectorAll('[data-day][data-field]:not(.segmented-btn)').forEach(input => {
       const handler = () => {
         const dayKey = input.dataset.day;
         const field = input.dataset.field;
@@ -916,22 +1124,34 @@
         }
         week.days[dayKey][field] = val;
         saveState();
-        // Atualizar dots sem re-renderizar tudo (preserva foco)
-        updateDotsFor(dayKey);
+        // Atualizar progresso sem re-renderizar tudo (preserva foco)
+        updateProgressFor(dayKey);
       };
       input.addEventListener('change', handler);
       input.addEventListener('blur', handler);
     });
   }
 
-  function updateDotsFor(dayKey) {
+  function updateProgressFor(dayKey) {
     const week = state.weeks[currentWeekKey];
     if (!week) return;
     const dayData = week.days[dayKey];
     const header = document.querySelector(`.day-header[data-day="${dayKey}"]`);
     if (!header) return;
-    const statusEl = header.querySelector('.day-status');
-    if (statusEl) statusEl.innerHTML = renderStatusDots(dayData);
+    const progressEl = header.querySelector('.day-progress');
+    const filled = countFilled(dayData);
+    const total = 6;
+    if (progressEl) {
+      progressEl.innerHTML = `
+        ${renderProgressRing(filled, total)}
+        <span class="progress-count">${filled}/${total}</span>
+        <span class="chevron">▾</span>
+      `;
+      // Manter chevron rotado se card está aberto
+      if (header.parentElement.classList.contains('open')) {
+        progressEl.querySelector('.chevron').style.transform = 'rotate(180deg)';
+      }
+    }
   }
 
   // ============ RENDER: HISTÓRICO ============
@@ -1033,7 +1253,13 @@
 
   function hasAnyData(week) {
     if (week.weeklyRecord && (week.weeklyRecord.weight != null || week.weeklyRecord.waist != null)) return true;
-    return DAYS.some(d => countFilled(week.days[d]) > 0);
+    return DAYS.some(d => {
+      const day = week.days[d];
+      if (countFilled(day) > 0) return true;
+      if (day.dayNote && day.dayNote.trim()) return true;
+      if (day.observations && day.observations.trim()) return true;
+      return false;
+    });
   }
 
   function formatWeekData(label, weekKey, weekData) {
@@ -1054,14 +1280,15 @@
     let anyDay = false;
     DAYS.forEach((dayKey, idx) => {
       const d = weekData.days[dayKey];
-      if (countFilled(d) === 0) return;
+      if (countFilled(d) === 0 && !(d.dayNote && d.dayNote.trim()) && !(d.observations && d.observations.trim())) return;
       anyDay = true;
       const dateISO = addDaysToISO(weekKey, idx);
       out += '\n' + DAY_LABELS[idx] + ' (' + formatDateBR(dateISO) + '):\n';
-      if (d.followedPlan !== null) out += '- Seguiu o plano alimentar: ' + (d.followedPlan ? 'sim' : 'não') + '\n';
-      if (d.trained !== null) out += '- Foi treinar: ' + (d.trained ? 'sim' : 'não') + '\n';
-      if (d.hitCalories !== null) out += '- Atingiu as calorias previstas: ' + (d.hitCalories ? 'sim' : 'não') + '\n';
-      if (d.hydration != null && d.hydration !== '') out += '- Hidratação: ' + d.hydration + ' L\n';
+      if (d.trained !== null) out += '- Treino realizado: ' + (d.trained ? 'sim' : 'não') + '\n';
+      if (d.hitCalories !== null) out += '- Meta de calorias atingida: ' + (d.hitCalories ? 'sim' : 'não') + '\n';
+      if (d.hitStepsGoal !== null) out += '- Meta de passos atingida: ' + (d.hitStepsGoal ? 'sim' : 'não') + '\n';
+      if (d.hitHydrationGoal !== null) out += '- Meta de hidratação atingida: ' + (d.hitHydrationGoal ? 'sim' : 'não') + '\n';
+      if (d.steps != null && d.steps !== '') out += '- Passos: ' + d.steps + '\n';
       if (d.sleep != null && d.sleep !== '') out += '- Sono: ' + d.sleep + ' h\n';
       if (d.dayNote && d.dayNote.trim()) out += '- Nota do dia: ' + d.dayNote.trim() + '\n';
       if (d.observations && d.observations.trim()) out += '- Observações: ' + d.observations.trim() + '\n';
