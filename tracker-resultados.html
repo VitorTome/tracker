@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#004aad">
+<meta name="description" content="Tracker de Resultados - Registra teu progresso e gera relatório com análise por inteligência artificial.">
+<title>Tracker de Resultados</title>
+<style>
+  :root {
+    --azul: #004aad;
+    --azul-claro: #e8f0fb;
+    --azul-hover: #003a8a;
+    --preto: #0a0a0a;
+    --cinza-900: #1a1a1a;
+    --cinza-700: #4a4a4a;
+    --cinza-500: #767676;
+    --cinza-300: #d6d6d6;
+    --cinza-200: #e8e8e8;
+    --cinza-100: #f4f4f4;
+    --cinza-50: #fafafa;
+    --branco: #ffffff;
+    --vermelho: #c0392b;
+    --verde-sutil: #2d7a4a;
+    --amarelo-sutil: #f4d03f;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
+    --transicao: 0.18s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+    background: var(--cinza-50);
+    color: var(--preto);
+    line-height: 1.55;
+    font-size: 16px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* ===== CABEÇALHO ===== */
+  header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--cinza-200);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--preto);
+  }
+
+  .tagline {
+    color: var(--cinza-700);
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .disclaimer {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: var(--azul-claro);
+    border-left: 3px solid var(--azul);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--cinza-900);
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    background: var(--branco);
+    border: 1px solid var(--cinza-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--preto);
+    letter-spacing: -0.01em;
+  }
+
+  .section-sub {
+    color: var(--cinza-500);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* ===== NAVEGAÇÃO DE SEMANA ===== */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--cinza-100);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+
+  .week-nav-info {
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .week-label-small {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cinza-500);
+    font-weight: 600;
+  }
+
+  .week-label-main {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--preto);
+    margin-top: 2px;
+  }
+
+  .nav-btn {
+    background: var(--branco);
+    border: 1px solid var(--cinza-300);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--cinza-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transicao);
+  }
+
+  .nav-btn:hover { background: var(--azul); color: var(--branco); border-color: var(--azul); }
+
+  /* ===== FORMS ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cinza-700);
+    margin-bottom: 6px;
+  }
+
+  input[type="number"], input[type="date"], input[type="text"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cinza-300);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    background: var(--branco);
+    color: var(--preto);
+    transition: border-color var(--transicao), box-shadow var(--transicao);
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1);
+  }
+
+  textarea { resize: vertical; min-height: 56px; font-family: inherit; }
+
+  /* ===== BOTÕES ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transicao);
+    text-decoration: none;
+    line-height: 1.2;
+  }
+
+  .btn-primary {
+    background: var(--azul);
+    color: var(--branco);
+  }
+  .btn-primary:hover { background: var(--azul-hover); }
+
+  .btn-secondary {
+    background: var(--branco);
+    color: var(--cinza-900);
+    border-color: var(--cinza-300);
+  }
+  .btn-secondary:hover { background: var(--cinza-100); border-color: var(--cinza-500); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cinza-700);
+    border-color: var(--cinza-300);
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .btn-ghost:hover { background: var(--cinza-100); color: var(--preto); }
+
+  .btn-danger { color: var(--vermelho); }
+  .btn-danger:hover { background: #fdedec; border-color: var(--vermelho); }
+
+  .btn-large {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* ===== TABELA SEMANAL ===== */
+  .history-wrap {
+    margin-top: 20px;
+    overflow-x: auto;
+    border: 1px solid var(--cinza-200);
+    border-radius: var(--radius);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 480px;
+  }
+
+  th {
+    background: var(--cinza-100);
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    color: var(--cinza-700);
+    border-bottom: 1px solid var(--cinza-200);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--cinza-200);
+    color: var(--cinza-900);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--cinza-50); }
+
+  .delta-positive { color: var(--verde-sutil); font-weight: 500; }
+  .delta-negative { color: var(--vermelho); font-weight: 500; }
+  .delta-neutral { color: var(--cinza-500); }
+
+  .empty-state {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--cinza-500);
+    font-size: 14px;
+  }
+
+  /* ===== DIAS DA SEMANA (ACCORDION) ===== */
+  .day-card {
+    border: 1px solid var(--cinza-200);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: var(--branco);
+  }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    background: var(--cinza-50);
+    transition: background var(--transicao);
+    user-select: none;
+    gap: 12px;
+  }
+
+  .day-header:hover { background: var(--cinza-100); }
+  .day-card.open .day-header { background: var(--cinza-100); border-bottom: 1px solid var(--cinza-200); }
+
+  .day-name {
+    font-weight: 600;
+    color: var(--preto);
+    font-size: 15px;
+  }
+
+  .day-date {
+    font-size: 12px;
+    color: var(--cinza-500);
+    margin-left: 8px;
+    font-weight: 400;
+  }
+
+  .day-status {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cinza-300);
+  }
+  .status-dot.filled { background: var(--azul); }
+
+  .chevron {
+    color: var(--cinza-500);
+    font-size: 14px;
+    margin-left: 8px;
+    transition: transform var(--transicao);
+  }
+  .day-card.open .chevron { transform: rotate(180deg); }
+
+  .day-body {
+    display: none;
+    padding: 18px 16px;
+  }
+  .day-card.open .day-body { display: block; }
+
+  /* ===== GRUPO SIM/NÃO ===== */
+  .yesno-group {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .yesno-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--cinza-300);
+    background: var(--branco);
+    color: var(--cinza-700);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all var(--transicao);
+  }
+  .yesno-btn:hover { border-color: var(--cinza-500); }
+  .yesno-btn.active-yes { background: var(--azul); color: var(--branco); border-color: var(--azul); }
+  .yesno-btn.active-no { background: var(--cinza-700); color: var(--branco); border-color: var(--cinza-700); }
+
+  /* ===== RELATÓRIO ===== */
+  .report-output {
+    margin-top: 20px;
+    display: none;
+  }
+  .report-output.visible { display: block; }
+
+  .report-textarea {
+    width: 100%;
+    min-height: 280px;
+    padding: 16px;
+    border: 1px solid var(--cinza-300);
+    border-radius: var(--radius);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    background: var(--cinza-50);
+    color: var(--cinza-900);
+    resize: vertical;
+  }
+
+  .report-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .copy-feedback {
+    display: inline-block;
+    margin-left: 10px;
+    color: var(--verde-sutil);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity var(--transicao);
+  }
+  .copy-feedback.visible { opacity: 1; }
+
+  /* ===== RODAPÉ CTA ===== */
+  .footer-cta {
+    margin-top: 32px;
+    background: var(--preto);
+    color: var(--branco);
+    padding: 32px 28px;
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .footer-cta h2 {
+    color: var(--branco);
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .footer-cta p {
+    color: #c8c8c8;
+    margin-bottom: 20px;
+    font-size: 15px;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .footer-cta .btn-primary {
+    background: var(--branco);
+    color: var(--preto);
+    padding: 12px 24px;
+    font-size: 15px;
+  }
+  .footer-cta .btn-primary:hover { background: var(--cinza-200); }
+
+  .credits {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--cinza-500);
+    font-size: 12px;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--preto);
+    color: var(--branco);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 1000;
+    max-width: 90%;
+  }
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 600px) {
+    .container { padding: 20px 14px 60px; }
+    h1 { font-size: 24px; }
+    section { padding: 18px; }
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1; }
+    .btn-ghost { padding: 8px 10px; font-size: 12px; }
+    .form-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .day-header { padding: 12px 14px; }
+    .day-status { display: none; }
+    .week-nav { padding: 10px 12px; }
+    .nav-btn { width: 32px; height: 32px; font-size: 16px; }
+    .week-label-main { font-size: 14px; }
+    .footer-cta { padding: 24px 18px; }
+    #btnSaveWeekly { width: 100%; padding: 14px 20px; font-size: 15px; }
+    .yesno-btn { padding: 10px 12px; min-height: 40px; }
+    .report-actions .btn { flex: 1; min-width: 140px; }
+  }
+
+  @media (max-width: 380px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Esconder file input nativo */
+  #importInput { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Tracker de Resultados</h1>
+        <p class="tagline">Registra teus dados, gera o relatório e analisa com inteligência artificial.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btnExport">Exportar</button>
+        <button class="btn btn-ghost" id="btnImport">Importar</button>
+        <button class="btn btn-ghost btn-danger" id="btnReset">Resetar</button>
+        <input type="file" id="importInput" accept=".json,application/json">
+      </div>
+    </div>
+    <div class="disclaimer">
+      Este material não substitui acompanhamento profissional individualizado.
+    </div>
+  </header>
+
+  <!-- NAVEGAÇÃO DA SEMANA -->
+  <section>
+    <div class="week-nav">
+      <button class="nav-btn" id="prevWeek" title="Semana anterior">‹</button>
+      <div class="week-nav-info">
+        <div class="week-label-small">Semana visualizada</div>
+        <div class="week-label-main" id="currentWeekLabel">—</div>
+      </div>
+      <button class="nav-btn" id="nextWeek" title="Próxima semana">›</button>
+    </div>
+
+    <h2>Registro semanal</h2>
+    <p class="section-sub">Peso e circunferência da semana. Use sempre nas mesmas condições (manhã, em jejum, mesmo local de medida).</p>
+
+    <div class="form-grid">
+      <div>
+        <label for="dataInput">Data da pesagem</label>
+        <input type="date" id="dataInput">
+      </div>
+      <div>
+        <label for="pesoInput">Peso (kg)</label>
+        <input type="number" id="pesoInput" step="0.1" min="0" placeholder="Ex: 78.4">
+      </div>
+      <div>
+        <label for="cinturaInput">Circunferência abdominal (cm)</label>
+        <input type="number" id="cinturaInput" step="0.1" min="0" placeholder="Ex: 92.5">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnSaveWeekly">Salvar registro semanal</button>
+  </section>
+
+  <!-- DIAS DA SEMANA -->
+  <section>
+    <h2>Registros diários</h2>
+    <p class="section-sub">Toca no dia pra abrir e preencher. Os campos salvam automaticamente.</p>
+    <div id="daysContainer"></div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section>
+    <h2>Histórico semanal</h2>
+    <p class="section-sub">Todas as pesagens já registradas, da mais recente pra mais antiga.</p>
+    <div class="history-wrap">
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Peso</th>
+            <th>Variação</th>
+            <th>Cintura</th>
+            <th>Variação</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section>
+    <h2>Gerar relatório da semana</h2>
+    <p class="section-sub">Monta um texto formatado com teus dados e um pedido de análise pronto pra colar no Claude.ai.</p>
+
+    <button class="btn btn-primary btn-large" id="btnGenerateReport">Gerar relatório da semana</button>
+
+    <div class="report-output" id="reportOutput">
+      <textarea class="report-textarea" id="reportText" readonly></textarea>
+      <div class="report-actions">
+        <button class="btn btn-secondary" id="btnCopy">Copiar texto</button>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener" class="btn btn-primary">Abrir o Claude.ai</a>
+        <span class="copy-feedback" id="copyFeedback">Copiado.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RODAPÉ CTA -->
+  <div class="footer-cta">
+    <h2>Quer uma análise profissional do teu caso?</h2>
+    <p>Esse Tracker é uma versão simplificada do acompanhamento que faço com meus pacientes. Se quiser olhar teus dados com cuidado e montar um plano que funcione, fala comigo.</p>
+    <a href="https://wa.me/message/5LAYPO7HGZCUF1" target="_blank" rel="noopener" class="btn btn-primary">Falar comigo no WhatsApp</a>
+  </div>
+
+  <p class="credits">Vitor Tomé Nutricionista · CRN 10/13371</p>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'tracker_resultados_v1';
+  const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const DAY_LABELS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+  // ============ ESTADO ============
+  let state = loadState();
+  let currentWeekKey = getMondayKey(new Date());
+
+  // ============ HELPERS DE DATA ============
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatDateISO(date) {
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
+  function parseISODate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  // Retorna a chave (segunda-feira no formato YYYY-MM-DD) da semana de uma data
+  function getMondayKey(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = d.getDay(); // 0 = domingo, 1 = segunda...
+    const diff = day === 0 ? -6 : 1 - day; // Se domingo, volta 6; senão volta até segunda
+    d.setDate(d.getDate() + diff);
+    return formatDateISO(d);
+  }
+
+  function addDaysToISO(isoStr, days) {
+    const d = parseISODate(isoStr);
+    d.setDate(d.getDate() + days);
+    return formatDateISO(d);
+  }
+
+  function formatDateBR(isoStr) {
+    if (!isoStr) return '—';
+    const d = parseISODate(isoStr);
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+
+  function formatWeekRange(mondayKey) {
+    const monday = parseISODate(mondayKey);
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    const sameMonth = monday.getMonth() === sunday.getMonth();
+    if (sameMonth) {
+      return pad(monday.getDate()) + ' a ' + pad(sunday.getDate()) + ' de ' + getMonthName(monday.getMonth()) + ' de ' + monday.getFullYear();
+    }
+    return pad(monday.getDate()) + '/' + pad(monday.getMonth() + 1) + ' a ' + pad(sunday.getDate()) + '/' + pad(sunday.getMonth() + 1) + ' de ' + sunday.getFullYear();
+  }
+
+  function getMonthName(idx) {
+    return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][idx];
+  }
+
+  // ============ STORAGE ============
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { weeks: {} };
+      const parsed = JSON.parse(raw);
+      if (!parsed.weeks) parsed.weeks = {};
+      return parsed;
+    } catch (e) {
+      console.warn('Falha ao ler dados salvos:', e);
+      return { weeks: {} };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('Erro ao salvar dados.');
+    }
+  }
+
+  function getOrCreateWeek(key) {
+    if (!state.weeks[key]) {
+      state.weeks[key] = {
+        weeklyRecord: { date: null, weight: null, waist: null },
+        days: {}
+      };
+      DAYS.forEach(d => {
+        state.weeks[key].days[d] = {
+          followedPlan: null,
+          trained: null,
+          hitCalories: null,
+          hydration: null,
+          sleep: null,
+          dayNote: '',
+          observations: ''
+        };
+      });
+    }
+    return state.weeks[key];
+  }
+
+  // ============ RENDER: REGISTRO SEMANAL ============
+  function renderWeeklyForm() {
+    const week = getOrCreateWeek(currentWeekKey);
+    const dataInput = document.getElementById('dataInput');
+    const pesoInput = document.getElementById('pesoInput');
+    const cinturaInput = document.getElementById('cinturaInput');
+
+    dataInput.value = week.weeklyRecord.date || currentWeekKey;
+    pesoInput.value = week.weeklyRecord.weight ?? '';
+    cinturaInput.value = week.weeklyRecord.waist ?? '';
+  }
+
+  function saveWeekly() {
+    const week = getOrCreateWeek(currentWeekKey);
+    const dataInput = document.getElementById('dataInput').value;
+    const pesoInput = document.getElementById('pesoInput').value;
+    const cinturaInput = document.getElementById('cinturaInput').value;
+
+    if (!pesoInput && !cinturaInput) {
+      showToast('Preenche peso ou circunferência antes de salvar.');
+      return;
+    }
+
+    week.weeklyRecord.date = dataInput || currentWeekKey;
+    week.weeklyRecord.weight = pesoInput ? parseFloat(pesoInput) : null;
+    week.weeklyRecord.waist = cinturaInput ? parseFloat(cinturaInput) : null;
+
+    saveState();
+    renderHistory();
+    showToast('Registro semanal salvo.');
+  }
+
+  // ============ RENDER: DIAS ============
+  function renderDays() {
+    const week = getOrCreateWeek(currentWeekKey);
+    const container = document.getElementById('daysContainer');
+    container.innerHTML = '';
+
+    DAYS.forEach((dayKey, idx) => {
+      const dayData = week.days[dayKey];
+      const dayDateISO = addDaysToISO(currentWeekKey, idx);
+      const filledCount = countFilled(dayData);
+
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      card.innerHTML = `
+        <div class="day-header" data-day="${dayKey}">
+          <div>
+            <span class="day-name">${DAY_LABELS[idx]}</span>
+            <span class="day-date">${formatDateBR(dayDateISO)}</span>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <div class="day-status">
+              ${renderStatusDots(dayData)}
+            </div>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="form-grid">
+            <div>
+              <label>Seguiu o plano alimentar</label>
+              ${renderYesNo(dayKey, 'followedPlan', dayData.followedPlan)}
+            </div>
+            <div>
+              <label>Foi treinar</label>
+              ${renderYesNo(dayKey, 'trained', dayData.trained)}
+            </div>
+            <div>
+              <label>Atingiu as calorias previstas</label>
+              ${renderYesNo(dayKey, 'hitCalories', dayData.hitCalories)}
+            </div>
+            <div>
+              <label for="hydration-${dayKey}">Hidratação (litros)</label>
+              <input type="number" id="hydration-${dayKey}" data-day="${dayKey}" data-field="hydration" step="0.1" min="0" placeholder="Ex: 2.5" value="${dayData.hydration ?? ''}">
+            </div>
+            <div>
+              <label for="sleep-${dayKey}">Sono (horas)</label>
+              <input type="number" id="sleep-${dayKey}" data-day="${dayKey}" data-field="sleep" step="0.5" min="0" max="24" placeholder="Ex: 7.5" value="${dayData.sleep ?? ''}">
+            </div>
+            <div>
+              <label for="dayNote-${dayKey}">Nota do dia (curta)</label>
+              <input type="text" id="dayNote-${dayKey}" data-day="${dayKey}" data-field="dayNote" maxlength="120" placeholder="Como foi o dia em uma frase" value="${escapeAttr(dayData.dayNote)}">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="obs-${dayKey}">Observações</label>
+            <textarea id="obs-${dayKey}" data-day="${dayKey}" data-field="observations" rows="2" placeholder="Algo importante sobre o dia (fome, treino, ansiedade, evento social, etc.)">${escapeAttr(dayData.observations)}</textarea>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    attachDayEvents();
+  }
+
+  function countFilled(d) {
+    let c = 0;
+    if (d.followedPlan !== null) c++;
+    if (d.trained !== null) c++;
+    if (d.hitCalories !== null) c++;
+    if (d.hydration !== null && d.hydration !== '') c++;
+    if (d.sleep !== null && d.sleep !== '') c++;
+    if (d.dayNote && d.dayNote.trim()) c++;
+    if (d.observations && d.observations.trim()) c++;
+    return c;
+  }
+
+  function renderStatusDots(dayData) {
+    const fields = ['followedPlan', 'trained', 'hitCalories', 'hydration', 'sleep'];
+    return fields.map(f => {
+      const filled = dayData[f] !== null && dayData[f] !== '';
+      return `<span class="status-dot ${filled ? 'filled' : ''}"></span>`;
+    }).join('');
+  }
+
+  function renderYesNo(dayKey, field, value) {
+    return `
+      <div class="yesno-group">
+        <button type="button" class="yesno-btn ${value === true ? 'active-yes' : ''}" data-day="${dayKey}" data-field="${field}" data-value="true">Sim</button>
+        <button type="button" class="yesno-btn ${value === false ? 'active-no' : ''}" data-day="${dayKey}" data-field="${field}" data-value="false">Não</button>
+      </div>
+    `;
+  }
+
+  function escapeAttr(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function attachDayEvents() {
+    // Toggle abrir/fechar dia
+    document.querySelectorAll('.day-header').forEach(header => {
+      header.addEventListener('click', (e) => {
+        // Não fechar se clicou em botão dentro do header
+        if (e.target.closest('.yesno-btn')) return;
+        header.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Botões sim/não
+    document.querySelectorAll('.yesno-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dayKey = btn.dataset.day;
+        const field = btn.dataset.field;
+        const value = btn.dataset.value === 'true';
+        const week = getOrCreateWeek(currentWeekKey);
+        const current = week.days[dayKey][field];
+        // Se clicar de novo no mesmo, desmarca
+        week.days[dayKey][field] = (current === value) ? null : value;
+        saveState();
+        // Re-render daquele dia (atualiza visual dos botões e dots)
+        renderDays();
+        // Reabrir o card que estava aberto
+        const reopened = document.querySelector(`.day-header[data-day="${dayKey}"]`);
+        if (reopened) reopened.parentElement.classList.add('open');
+      });
+    });
+
+    // Inputs (number, text, textarea) - auto-save no blur e change
+    document.querySelectorAll('[data-day][data-field]:not(.yesno-btn)').forEach(input => {
+      const handler = () => {
+        const dayKey = input.dataset.day;
+        const field = input.dataset.field;
+        const week = getOrCreateWeek(currentWeekKey);
+        let val = input.value;
+        if (input.type === 'number') {
+          val = val === '' ? null : parseFloat(val);
+        }
+        week.days[dayKey][field] = val;
+        saveState();
+        // Atualizar dots sem re-renderizar tudo (preserva foco)
+        updateDotsFor(dayKey);
+      };
+      input.addEventListener('change', handler);
+      input.addEventListener('blur', handler);
+    });
+  }
+
+  function updateDotsFor(dayKey) {
+    const week = state.weeks[currentWeekKey];
+    if (!week) return;
+    const dayData = week.days[dayKey];
+    const header = document.querySelector(`.day-header[data-day="${dayKey}"]`);
+    if (!header) return;
+    const statusEl = header.querySelector('.day-status');
+    if (statusEl) statusEl.innerHTML = renderStatusDots(dayData);
+  }
+
+  // ============ RENDER: HISTÓRICO ============
+  function renderHistory() {
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = '';
+
+    const entries = Object.keys(state.weeks)
+      .map(key => {
+        const w = state.weeks[key];
+        if (!w.weeklyRecord || (w.weeklyRecord.weight == null && w.weeklyRecord.waist == null)) return null;
+        return {
+          key,
+          date: w.weeklyRecord.date || key,
+          weight: w.weeklyRecord.weight,
+          waist: w.weeklyRecord.waist
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    if (entries.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5" class="empty-state">Ainda não há registros. Salva tua primeira pesagem acima.</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    entries.forEach((entry, idx) => {
+      const prev = entries[idx + 1];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${formatDateBR(entry.date)}</td>
+        <td>${entry.weight != null ? entry.weight.toFixed(1) + ' kg' : '—'}</td>
+        <td>${renderDelta(entry.weight, prev?.weight, 'kg')}</td>
+        <td>${entry.waist != null ? entry.waist.toFixed(1) + ' cm' : '—'}</td>
+        <td>${renderDelta(entry.waist, prev?.waist, 'cm')}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderDelta(current, previous, unit) {
+    if (current == null || previous == null) return '<span class="delta-neutral">—</span>';
+    const diff = current - previous;
+    if (Math.abs(diff) < 0.05) return '<span class="delta-neutral">0 ' + unit + '</span>';
+    const sign = diff > 0 ? '+' : '';
+    const cls = diff < 0 ? 'delta-positive' : 'delta-negative';
+    return `<span class="${cls}">${sign}${diff.toFixed(1)} ${unit}</span>`;
+  }
+
+  // ============ NAVEGAÇÃO DE SEMANA ============
+  function setWeek(newKey) {
+    currentWeekKey = newKey;
+    document.getElementById('currentWeekLabel').textContent = formatWeekRange(currentWeekKey);
+    renderWeeklyForm();
+    renderDays();
+  }
+
+  function goToPrevWeek() {
+    setWeek(addDaysToISO(currentWeekKey, -7));
+  }
+
+  function goToNextWeek() {
+    setWeek(addDaysToISO(currentWeekKey, 7));
+  }
+
+  // ============ RELATÓRIO ============
+  function generateReport() {
+    const week = state.weeks[currentWeekKey];
+    if (!week) {
+      showToast('Sem dados nessa semana ainda.');
+      return;
+    }
+
+    const prevWeekKey = addDaysToISO(currentWeekKey, -7);
+    const prevWeek = state.weeks[prevWeekKey];
+
+    let report = 'Sou paciente em processo de emagrecimento e quero que tu analise meus dados da semana. Faz o seguinte:\n\n';
+    report += '1. Identifica padrões nos meus comportamentos (relações entre sono, hidratação, treino, alimentação e como eu me sinto).\n';
+    report += '2. Aponta inconsistências entre o que registrei (por exemplo, se disse que segui o plano todos os dias mas o peso subiu).\n';
+    report += '3. Compara essa semana com a anterior, se houver dados.\n';
+    report += '4. Me dá um feedback motivacional honesto, reconhecendo o que tá funcionando e o que precisa de atenção.\n\n';
+    report += 'Importante: não me sugere ajustes no plano alimentar nem no treino, porque essas decisões são do meu nutricionista. Foca em padrões, inconsistências e reforço de comportamento.\n\n';
+    report += 'Aqui estão meus dados:\n\n';
+
+    report += formatWeekData('SEMANA ATUAL', currentWeekKey, week);
+
+    if (prevWeek && hasAnyData(prevWeek)) {
+      report += '\n' + formatWeekData('SEMANA ANTERIOR', prevWeekKey, prevWeek);
+    } else {
+      report += '\n=== SEMANA ANTERIOR ===\nSem dados registrados na semana anterior.\n';
+    }
+
+    document.getElementById('reportText').value = report;
+    document.getElementById('reportOutput').classList.add('visible');
+    document.getElementById('reportOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function hasAnyData(week) {
+    if (week.weeklyRecord && (week.weeklyRecord.weight != null || week.weeklyRecord.waist != null)) return true;
+    return DAYS.some(d => countFilled(week.days[d]) > 0);
+  }
+
+  function formatWeekData(label, weekKey, weekData) {
+    let out = '=== ' + label + ' (' + formatWeekRange(weekKey) + ') ===\n';
+
+    // Registro semanal
+    const wr = weekData.weeklyRecord;
+    if (wr.weight != null || wr.waist != null) {
+      out += 'Pesagem em ' + formatDateBR(wr.date || weekKey) + ':\n';
+      out += '- Peso: ' + (wr.weight != null ? wr.weight.toFixed(1) + ' kg' : 'não registrado') + '\n';
+      out += '- Circunferência abdominal: ' + (wr.waist != null ? wr.waist.toFixed(1) + ' cm' : 'não registrada') + '\n';
+    } else {
+      out += 'Sem pesagem registrada nessa semana.\n';
+    }
+
+    out += '\nRegistros diários:\n';
+
+    let anyDay = false;
+    DAYS.forEach((dayKey, idx) => {
+      const d = weekData.days[dayKey];
+      if (countFilled(d) === 0) return;
+      anyDay = true;
+      const dateISO = addDaysToISO(weekKey, idx);
+      out += '\n' + DAY_LABELS[idx] + ' (' + formatDateBR(dateISO) + '):\n';
+      if (d.followedPlan !== null) out += '- Seguiu o plano alimentar: ' + (d.followedPlan ? 'sim' : 'não') + '\n';
+      if (d.trained !== null) out += '- Foi treinar: ' + (d.trained ? 'sim' : 'não') + '\n';
+      if (d.hitCalories !== null) out += '- Atingiu as calorias previstas: ' + (d.hitCalories ? 'sim' : 'não') + '\n';
+      if (d.hydration != null && d.hydration !== '') out += '- Hidratação: ' + d.hydration + ' L\n';
+      if (d.sleep != null && d.sleep !== '') out += '- Sono: ' + d.sleep + ' h\n';
+      if (d.dayNote && d.dayNote.trim()) out += '- Nota do dia: ' + d.dayNote.trim() + '\n';
+      if (d.observations && d.observations.trim()) out += '- Observações: ' + d.observations.trim() + '\n';
+    });
+
+    if (!anyDay) out += 'Nenhum dia foi preenchido.\n';
+
+    return out;
+  }
+
+  function copyReport() {
+    const textarea = document.getElementById('reportText');
+    textarea.select();
+    textarea.setSelectionRange(0, 99999);
+    try {
+      const ok = document.execCommand('copy');
+      if (!ok) throw new Error('execCommand falhou');
+      showCopyFeedback();
+    } catch (e) {
+      // Fallback moderno
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(textarea.value).then(showCopyFeedback).catch(() => {
+          showToast('Não consegui copiar. Seleciona manualmente e usa Ctrl+C.');
+        });
+      } else {
+        showToast('Não consegui copiar. Seleciona manualmente e usa Ctrl+C.');
+      }
+    }
+    window.getSelection()?.removeAllRanges();
+  }
+
+  function showCopyFeedback() {
+    const fb = document.getElementById('copyFeedback');
+    fb.classList.add('visible');
+    setTimeout(() => fb.classList.remove('visible'), 2000);
+  }
+
+  // ============ EXPORTAR / IMPORTAR / RESETAR ============
+  function exportData() {
+    const data = JSON.stringify(state, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const today = formatDateISO(new Date());
+    a.href = url;
+    a.download = 'tracker-resultados-' + today + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Backup baixado.');
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== 'object' || !parsed.weeks) {
+          throw new Error('Estrutura inválida');
+        }
+        if (!confirm('Importar esse arquivo vai substituir os dados atuais. Continuar?')) return;
+        state = parsed;
+        saveState();
+        renderAll();
+        showToast('Dados importados.');
+      } catch (err) {
+        showToast('Arquivo inválido. Verifica se é um backup do Tracker.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetData() {
+    if (!confirm('Tem certeza que quer apagar todos os registros? Essa ação não tem volta.')) return;
+    if (!confirm('Confirma de novo: apagar tudo?')) return;
+    state = { weeks: {} };
+    saveState();
+    renderAll();
+    showToast('Dados resetados.');
+  }
+
+  // ============ TOAST ============
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('visible'), 2600);
+  }
+
+  // ============ RENDER GERAL ============
+  function renderAll() {
+    document.getElementById('currentWeekLabel').textContent = formatWeekRange(currentWeekKey);
+    renderWeeklyForm();
+    renderDays();
+    renderHistory();
+  }
+
+  // ============ EVENTOS GLOBAIS ============
+  document.getElementById('btnSaveWeekly').addEventListener('click', saveWeekly);
+  document.getElementById('prevWeek').addEventListener('click', goToPrevWeek);
+  document.getElementById('nextWeek').addEventListener('click', goToNextWeek);
+  document.getElementById('btnGenerateReport').addEventListener('click', generateReport);
+  document.getElementById('btnCopy').addEventListener('click', copyReport);
+  document.getElementById('btnExport').addEventListener('click', exportData);
+  document.getElementById('btnReset').addEventListener('click', resetData);
+  document.getElementById('btnImport').addEventListener('click', () => {
+    document.getElementById('importInput').click();
+  });
+  document.getElementById('importInput').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+      importData(e.target.files[0]);
+      e.target.value = ''; // reset
+    }
+  });
+
+  // Sincronizar mudança de data manual com a semana visualizada
+  document.getElementById('dataInput').addEventListener('change', (e) => {
+    const newDate = e.target.value;
+    if (!newDate) return;
+    const week = getOrCreateWeek(currentWeekKey);
+    week.weeklyRecord.date = newDate;
+    saveState();
+  });
+
+  // ============ INIT ============
+  renderAll();
+
+})();
+</script>
+</body>
+</html>
